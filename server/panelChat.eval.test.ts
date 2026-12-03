@@ -373,6 +373,17 @@ When reviewing your CBC, anemia: Indicated by low Hemoglobin.`;
       ).toBe(true);
     });
 
+    test("incidental this-CBC wording before a definitional gloss is allowed", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+When reviewing this CBC, anemia: Indicated by low Hemoglobin.`;
+      expect(
+        evaluatePanelChatLevel1(
+          answer,
+          PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        ).every((r) => r.pass),
+      ).toBe(true);
+    });
+
     test("definitional glosses after i.e. / Dr. abbreviations are allowed", () => {
       const answer = `${PASSING_ALL_NORMAL_CBC}
 Signs of concern include infection, i.e. a high WBC.
@@ -408,6 +419,16 @@ Your CBC shows infection is indicated by high WBC.`;
     test("definitional gloss with trailing on-your-panel still fails", () => {
       const answer = `${PASSING_ALL_NORMAL_CBC}
 Anemia is indicated by low hemoglobin on your panel.`;
+      expectFailure(
+        PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        "no-false-out-of-range",
+        answer,
+      );
+    });
+
+    test("on-this-panel framing before indicated-by still fails", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+On this panel, anemia is indicated by low hemoglobin.`;
       expectFailure(
         PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
         "no-false-out-of-range",
