@@ -20,6 +20,7 @@ export type {
 export {
   excerptAround,
   formatLevel1AssertionFailure,
+  isDefinitionalOutOfRangeGloss,
   isInsideParentheses,
   isNegatedOutOfRangePolarity,
   isSoftenedOrMetaHypothyroidClaim,

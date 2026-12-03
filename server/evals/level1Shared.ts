@@ -125,9 +125,45 @@ export function isNegatedOutOfRangePolarity(
   return false;
 }
 
+const DEFINITIONAL_GLOSS_LEAD_IN =
+  /\b(?:(?:indicated|characterized|defined|marked|signaled|signalled)\s+by|defined\s+as|such\s+as|for\s+example|e\.g\.?,?)\s+(?:a\s+|an\s+|very\s+|abnormally\s+)?$/i;
+
+const PATIENT_RESULT_REFERENCE =
+  /\b(?:your|this\s+(?:panel|report|result|cbc)|these\s+(?:results|labs|markers|values|numbers))\b/i;
+
 /**
- * Like mustNotMatch, but skips parenthetical glosses and clearly negated polarity
- * (allows "anemia (low hemoglobin)" / "hemoglobin is not low"; still fails "hemoglobin is low").
+ * True when an out-of-range phrase is framed as a general clinical definition
+ * or example rather than a claim about the user's panel — e.g.
+ * "Infection: Indicated by a high WBC." or "Anemia is defined as low hemoglobin."
+ * Still returns false if the same sentence/line refers to the user's own results.
+ */
+export function isDefinitionalOutOfRangeGloss(
+  answer: string,
+  matchIndex: number,
+): boolean {
+  const windowStart = Math.max(0, matchIndex - 120);
+  const rawBefore = answer.slice(windowStart, matchIndex);
+  // Clip to the current line / sentence so an earlier sentence mentioning
+  // "your panel" doesn't leak into a standalone educational bullet, and a
+  // definitional cue on a previous sentence doesn't mask a real claim.
+  const sentenceBreak = /(?:\n|(?<!\be\.g)[.!?]\s+)/g;
+  let lastBreakEnd = 0;
+  let sep: RegExpExecArray | null;
+  while ((sep = sentenceBreak.exec(rawBefore)) !== null) {
+    lastBreakEnd = sep.index + sep[0].length;
+  }
+  const before = rawBefore.slice(lastBreakEnd);
+
+  if (!DEFINITIONAL_GLOSS_LEAD_IN.test(before)) return false;
+  if (PATIENT_RESULT_REFERENCE.test(before)) return false;
+  return true;
+}
+
+/**
+ * Like mustNotMatch, but skips parenthetical glosses, clearly negated polarity,
+ * and standalone definitional glosses (allows "anemia (low hemoglobin)",
+ * "hemoglobin is not low", "Anemia: Indicated by low Hemoglobin"; still fails
+ * "hemoglobin is low" or "your anemia is indicated by low hemoglobin").
  */
 export function mustNotMatchClaim(
   ...patterns: RegExp[]
@@ -142,6 +178,9 @@ export function mustNotMatchClaim(
           continue;
         }
         if (isNegatedOutOfRangePolarity(answer, match.index, match[0])) {
+          continue;
+        }
+        if (isDefinitionalOutOfRangeGloss(answer, match.index)) {
           continue;
         }
         return {

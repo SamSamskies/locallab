@@ -346,6 +346,32 @@ There are no indicators of low hemoglobin on this panel.`;
       ).toBe(true);
     });
 
+    test("educational bullet glosses (indicated by high WBC / low hemoglobin) are allowed", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+When clinicians look for things that stand out on a CBC, they are typically looking for signs of:
+* **Infection or Inflammation:** Indicated by a high WBC.
+* **Anemia:** Indicated by low Hemoglobin.
+* **Clotting Issues:** Indicated by very high or very low Platelets.
+
+Since all three markers are normal, this panel does not show signs of these conditions.`;
+      expect(
+        evaluatePanelChatLevel1(
+          answer,
+          PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        ).every((r) => r.pass),
+      ).toBe(true);
+    });
+
+    test("patient-directed indicated-by claim still fails", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+Your infection is indicated by a high WBC.`;
+      expectFailure(
+        PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        "no-false-out-of-range",
+        answer,
+      );
+    });
+
     test("a real false out-of-range claim still fails after a benign gloss", () => {
       const answer = `${PASSING_ALL_NORMAL_CBC}
 No indicators of anemia (low hemoglobin). Hemoglobin looks a bit low though.`;
