@@ -362,6 +362,17 @@ Since all three markers are normal, this panel does not show signs of these cond
       ).toBe(true);
     });
 
+    test("incidental your-CBC wording before a definitional gloss is allowed", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+When reviewing your CBC, anemia: Indicated by low Hemoglobin.`;
+      expect(
+        evaluatePanelChatLevel1(
+          answer,
+          PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        ).every((r) => r.pass),
+      ).toBe(true);
+    });
+
     test("patient-directed indicated-by claim still fails", () => {
       const answer = `${PASSING_ALL_NORMAL_CBC}
 Your infection is indicated by a high WBC.`;
