@@ -128,11 +128,11 @@ export function isNegatedOutOfRangePolarity(
 const DEFINITIONAL_GLOSS_LEAD_IN =
   /\b(?:(?:indicated|characterized|defined|marked|signaled|signalled)\s+by|defined\s+as|such\s+as|for\s+example|e\.g\.?,?|i\.e\.?,?)\s+(?:a\s+|an\s+|very\s+|abnormally\s+)?$/i;
 
-// Require "your" to own a claim ("your infection is…") rather than bare
-// "your" / "your CBC", so incidental patient-facing wording earlier in the
-// sentence doesn't kill a standalone educational gloss.
+// Require "your" to own a claim ("your infection is…", "your CBC shows…")
+// rather than bare "your" / "your CBC", so incidental patient-facing wording
+// earlier in the sentence doesn't kill a standalone educational gloss.
 const PATIENT_RESULT_REFERENCE_BEFORE =
-  /\b(?:your\s+(?:\w+\s+){0,3}(?:is|are|was|were)\s+|this\s+(?:panel|report|result|cbc)|these\s+(?:results|labs|markers|values|numbers))\b/i;
+  /\b(?:your\s+(?:\w+\s+){0,3}(?:is|are|was|were|shows?|suggests?|indicates?|means?|reveals?|demonstrates?)\s+|this\s+(?:panel|report|result|cbc)|these\s+(?:results|labs|markers|values|numbers))\b/i;
 
 // Trailing clause refs like "…on your panel" / "…in these results".
 const PATIENT_RESULT_REFERENCE_AFTER =
