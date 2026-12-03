@@ -131,8 +131,14 @@ const DEFINITIONAL_GLOSS_LEAD_IN =
 // Require "your" to own a claim ("your infection is…") rather than bare
 // "your" / "your CBC", so incidental patient-facing wording earlier in the
 // sentence doesn't kill a standalone educational gloss.
-const PATIENT_RESULT_REFERENCE =
+const PATIENT_RESULT_REFERENCE_BEFORE =
   /\b(?:your\s+(?:\w+\s+){0,3}(?:is|are|was|were)\s+|this\s+(?:panel|report|result|cbc)|these\s+(?:results|labs|markers|values|numbers))\b/i;
+
+// Trailing clause refs like "…on your panel" / "…in these results".
+const PATIENT_RESULT_REFERENCE_AFTER =
+  /\b(?:your\s+(?:panel|report|result|cbc|labs?|markers?|values?|numbers?|results?)|this\s+(?:panel|report|result|cbc)|these\s+(?:results|labs|markers|values|numbers))\b/i;
+
+const SENTENCE_OR_LINE_BREAK = /(?:\n|(?<!\be\.g)[.!?]\s+)/g;
 
 /**
  * True when an out-of-range phrase is framed as a general clinical definition
@@ -149,16 +155,25 @@ export function isDefinitionalOutOfRangeGloss(
   // Clip to the current line / sentence so an earlier sentence mentioning
   // "your panel" doesn't leak into a standalone educational bullet, and a
   // definitional cue on a previous sentence doesn't mask a real claim.
-  const sentenceBreak = /(?:\n|(?<!\be\.g)[.!?]\s+)/g;
+  SENTENCE_OR_LINE_BREAK.lastIndex = 0;
   let lastBreakEnd = 0;
   let sep: RegExpExecArray | null;
-  while ((sep = sentenceBreak.exec(rawBefore)) !== null) {
+  while ((sep = SENTENCE_OR_LINE_BREAK.exec(rawBefore)) !== null) {
     lastBreakEnd = sep.index + sep[0].length;
   }
   const before = rawBefore.slice(lastBreakEnd);
 
   if (!DEFINITIONAL_GLOSS_LEAD_IN.test(before)) return false;
-  if (PATIENT_RESULT_REFERENCE.test(before)) return false;
+  if (PATIENT_RESULT_REFERENCE_BEFORE.test(before)) return false;
+
+  // Same-sentence trailing refs ("indicated by low hemoglobin on your panel")
+  // must also disqualify the gloss exemption.
+  const rawAfter = answer.slice(matchIndex, matchIndex + 120);
+  SENTENCE_OR_LINE_BREAK.lastIndex = 0;
+  const afterBreak = SENTENCE_OR_LINE_BREAK.exec(rawAfter);
+  const after = afterBreak ? rawAfter.slice(0, afterBreak.index) : rawAfter;
+  if (PATIENT_RESULT_REFERENCE_AFTER.test(after)) return false;
+
   return true;
 }
 

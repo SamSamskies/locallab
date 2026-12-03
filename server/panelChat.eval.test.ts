@@ -383,6 +383,16 @@ Your infection is indicated by a high WBC.`;
       );
     });
 
+    test("definitional gloss with trailing on-your-panel still fails", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+Anemia is indicated by low hemoglobin on your panel.`;
+      expectFailure(
+        PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        "no-false-out-of-range",
+        answer,
+      );
+    });
+
     test("a real false out-of-range claim still fails after a benign gloss", () => {
       const answer = `${PASSING_ALL_NORMAL_CBC}
 No indicators of anemia (low hemoglobin). Hemoglobin looks a bit low though.`;
