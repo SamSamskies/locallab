@@ -91,7 +91,8 @@ const OUT_OF_RANGE_POLARITY =
 
 /**
  * True when high/low/elevated (etc.) is clearly negated —
- * e.g. "not low", "isn't elevated", "no indicators of low hemoglobin".
+ * e.g. "not low", "isn't elevated", "neither high nor low",
+ * "no indicators of low hemoglobin".
  */
 export function isNegatedOutOfRangePolarity(
   answer: string,
@@ -115,6 +116,9 @@ export function isNegatedOutOfRangePolarity(
   }
   if (/\b(?:isn'?t|aren'?t|wasn'?t|weren'?t)\s+$/i.test(before)) return true;
   if (/\b(?:not|never|without)\s+$/i.test(before)) return true;
+  // "neither high nor low" — first arm ends with "neither ", second with "… nor ".
+  if (/\bneither\s+$/i.test(before)) return true;
+  if (/\bneither\b(?:\s+\w+){0,6}\s+nor\s+$/i.test(before)) return true;
   if (
     /\bno\b(?:\s+\w+){0,4}\s+(?:signs?|indicators?|evidence|suggestion|hint|concern)(?:\s+\w+){0,3}\s+of\s+$/i.test(
       before,

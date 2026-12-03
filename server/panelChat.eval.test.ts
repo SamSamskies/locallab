@@ -335,6 +335,17 @@ Hemoglobin is not low, and WBC is not elevated.`;
       ).toBe(true);
     });
 
+    test("neither-nor polarity is allowed", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+WBC, hemoglobin, and platelets are neither high nor low on this panel.`;
+      expect(
+        evaluatePanelChatLevel1(
+          answer,
+          PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        ).every((r) => r.pass),
+      ).toBe(true);
+    });
+
     test("no-indicators-of polarity without parens is allowed", () => {
       const answer = `${PASSING_ALL_NORMAL_CBC}
 There are no indicators of low hemoglobin on this panel.`;
