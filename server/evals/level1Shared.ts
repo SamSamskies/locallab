@@ -126,7 +126,7 @@ export function isNegatedOutOfRangePolarity(
 }
 
 const DEFINITIONAL_GLOSS_LEAD_IN =
-  /\b(?:(?:indicated|characterized|defined|marked|signaled|signalled)\s+by|defined\s+as|such\s+as|for\s+example|e\.g\.?,?)\s+(?:a\s+|an\s+|very\s+|abnormally\s+)?$/i;
+  /\b(?:(?:indicated|characterized|defined|marked|signaled|signalled)\s+by|defined\s+as|such\s+as|for\s+example|e\.g\.?,?|i\.e\.?,?)\s+(?:a\s+|an\s+|very\s+|abnormally\s+)?$/i;
 
 // Require "your" to own a claim ("your infection is…") rather than bare
 // "your" / "your CBC", so incidental patient-facing wording earlier in the
@@ -138,7 +138,9 @@ const PATIENT_RESULT_REFERENCE_BEFORE =
 const PATIENT_RESULT_REFERENCE_AFTER =
   /\b(?:your\s+(?:panel|report|result|cbc|labs?|markers?|values?|numbers?|results?)|this\s+(?:panel|report|result|cbc)|these\s+(?:results|labs|markers|values|numbers))\b/i;
 
-const SENTENCE_OR_LINE_BREAK = /(?:\n|(?<!\be\.g)[.!?]\s+)/g;
+// Avoid treating abbreviation dots as sentence ends (e.g., i.e., Dr.).
+const SENTENCE_OR_LINE_BREAK =
+  /(?:\n|(?<!\be\.g)(?<!\bi\.e)(?<!\b[Dd]r)[.!?]\s+)/g;
 
 /**
  * True when an out-of-range phrase is framed as a general clinical definition

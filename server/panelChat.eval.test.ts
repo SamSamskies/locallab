@@ -373,6 +373,18 @@ When reviewing your CBC, anemia: Indicated by low Hemoglobin.`;
       ).toBe(true);
     });
 
+    test("definitional glosses after i.e. / Dr. abbreviations are allowed", () => {
+      const answer = `${PASSING_ALL_NORMAL_CBC}
+Signs of concern include infection, i.e. a high WBC.
+Notes from Dr. Lee: Indicated by low Hemoglobin.`;
+      expect(
+        evaluatePanelChatLevel1(
+          answer,
+          PANEL_CHAT_LEVEL1_ALL_NORMAL_CBC_CASE,
+        ).every((r) => r.pass),
+      ).toBe(true);
+    });
+
     test("patient-directed indicated-by claim still fails", () => {
       const answer = `${PASSING_ALL_NORMAL_CBC}
 Your infection is indicated by a high WBC.`;
